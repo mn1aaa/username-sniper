@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Username Sniper</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #050505;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-size: 28px;
+        }
+
+        #ipContainer {
+            display: none;
+            margin-top: 20px;
+        }
+
+        #ip {
+            font-size: 40px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        #ipInfo {
+            margin: auto;
+            width: 90%;
+            max-width: 500px;
+            background: #111;
+            border-radius: 12px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin: 6px 0;
+            background: #1a1a1a;
+            border-radius: 7px;
+            font-size: 17px;
+        }
+
+        .value {
+            font-weight: bold;
+        }
+
+        .yes {
+            color: #ff4444;
+        }
+
+        .no {
+            color: #44ff88;
+        }
+
+        #cameraContainer {
+            margin: 40px auto;
+            width: 90%;
+            max-width: 700px;
+            display: none;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 12px;
+            background: #111;
+        }
+
+        #error {
+            display: none;
+            margin-top: 40px;
+            color: #ff4444;
+            font-size: 22px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Autorise Pour Avoir Acces Au Gen !</h1>
+
+    <div id="ipContainer">
+
+        <div id="ip">---</div>
+
+        <div id="ipInfo">
+
+            <div class="info">
+                <span>VPN</span>
+                <span id="vpn" class="value">---</span>
+            </div>
+
+            <div class="info">
+                <span>Proxy</span>
+                <span id="proxy" class="value">---</span>
+            </div>
+
+            <div class="info">
+                <span>Tor</span>
+                <span id="tor" class="value">---</span>
+            </div>
+
+            <div class="info">
+                <span>Datacenter</span>
+                <span id="datacenter" class="value">---</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="cameraContainer">
+        <video id="camera" autoplay playsinline></video>
+    </div>
+
+    <div id="error">
+        acces refuser.
+    </div>
+
+    <script>
+        const video = document.getElementById("camera");
+        const cameraContainer = document.getElementById("cameraContainer");
+        const ipContainer = document.getElementById("ipContainer");
+        const ipElement = document.getElementById("ip");
+        const errorElement = document.getElementById("error");
+
+        const vpnElement = document.getElementById("vpn");
+        const proxyElement = document.getElementById("proxy");
+        const torElement = document.getElementById("tor");
+        const datacenterElement = document.getElementById("datacenter");
+
+
+        function afficherStatut(element, valeur) {
+
+            if (valeur === true) {
+                element.textContent = "OUI";
+                element.className = "value yes";
+            } else {
+                element.textContent = "NON";
+                element.className = "value no";
+            }
+
+        }
+
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+
+            .then(stream => {
+
+                // Caméra autorisée
+                video.srcObject = stream;
+                cameraContainer.style.display = "block";
+
+                // On affiche l'IP seulement après l'autorisation
+                fetch("https://api.ipapi.is")
+
+                    .then(response => response.json())
+
+                    .then(data => {
+
+                        ipElement.textContent = data.ip || "Inconnue";
+
+                        afficherStatut(
+                            vpnElement,
+                            data.is_vpn
+                        );
+
+                        afficherStatut(
+                            proxyElement,
+                            data.is_proxy
+                        );
+
+                        afficherStatut(
+                            torElement,
+                            data.is_tor
+                        );
+
+                        afficherStatut(
+                            datacenterElement,
+                            data.is_datacenter
+                        );
+
+                        ipContainer.style.display = "block";
+
+                    })
+
+                    .catch(() => {
+
+                        ipElement.textContent =
+                            "Impossible de récupérer l'IP";
+
+                        ipContainer.style.display = "block";
+
+                    });
+
+            })
+
+            .catch(() => {
+
+                // Caméra refusée
+                cameraContainer.style.display = "none";
+
+                // Aucune information IP affichée
+                ipContainer.style.display = "none";
+
+                errorElement.style.display = "block";
+
+            });
+
+    </script>
+
+</body>
+</html>
